@@ -1,3 +1,5 @@
 dist/
+# 날짜별 릴리스 파일(zip, mobileconfig)은 GitHub Releases에 올린다
+release/*/
 __pycache__/
 *.pyc

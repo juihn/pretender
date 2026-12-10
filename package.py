@@ -2,7 +2,7 @@
 """
 package.py - build.py 결과(dist/fonts)로 GitHub Release용 파일을 만든다.
 
-    python package.py [--fonts dist/fonts] [--out dist/release]
+    python package.py [--fonts dist/fonts] [--out release/<yyMMddE>]
 
   Pretender-<버전>.zip, PretenderSL-…, PretenderTF-…, PretenderSLTF-…  패밀리별 10종 + OFL.txt
   Pretender-All-<버전>.zip                                            40종 + OFL.txt
@@ -10,6 +10,7 @@ package.py - build.py 결과(dist/fonts)로 GitHub Release용 파일을 만든�
 """
 
 import argparse
+import datetime
 import glob
 import os
 import plistlib
@@ -19,6 +20,13 @@ import zipfile
 from build import RELEASE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+WEEKDAYS = "月火水木金土日"
+
+
+def release_folder(release=RELEASE):
+    """2026.11.17 -> 261117火 (yyMMddE, 일본어 로케일 요일)"""
+    d = datetime.datetime.strptime(release, "%Y.%m.%d").date()
+    return d.strftime("%y%m%d") + WEEKDAYS[d.weekday()]
 
 # (출력 폴더, zip/프로파일 이름, PayloadIdentifier, PayloadUUID)
 # 식별자·UUID를 고정해 두면 새 프로파일을 설치할 때 이전 것이 교체된다.
@@ -65,7 +73,7 @@ def zip_fonts(path, entries):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fonts", default=os.path.join("dist", "fonts"))
-    ap.add_argument("--out", default=os.path.join("dist", "release"))
+    ap.add_argument("--out", default=os.path.join(HERE, "release", release_folder()))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     ofl = os.path.join(HERE, "OFL.txt")
